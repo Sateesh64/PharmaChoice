@@ -1,0 +1,122 @@
+# PharmaChoice on one server: website, API, MySQL and Redis. Only the web server can be reached from outside.
+# First run: sh deploy/setup.sh your-domain.example     Guide: docs/deployment.md
+name: pharmachoice-live
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+x-api: &api
+  <<: *common
+  image: pharmachoice-api
+  env_file: .env
+  environment:
+    NODE_ENV: production
+    PORT: "4000"
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_USER: pharmachoice
+    DB_NAME: pharmachoice
+    DB_PASSWORD: ${MYSQL_PASSWORD:?Run sh deploy/setup.sh first}
+    REDIS_URL: redis://redis:6379
+    # Caddy is the one proxy in front of the API.
+    TRUST_PROXY_HOPS: "1"
+    CORS_ORIGINS: https://${SITE_DOMAIN}
+    PUBLIC_API_ORIGIN: https://${SITE_DOMAIN}
+    PUBLIC_WEB_ORIGIN: https://${SITE_DOMAIN}
+
+services:
+  mysql:
+    <<: *common
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run sh deploy/setup.sh first}
+      MYSQL_DATABASE: pharmachoice
+      MYSQL_USER: pharmachoice
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # The TCP address matters: during first start MySQL answers on its socket before it is ready.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u pharmachoice -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  redis:
+    <<: *common
+    image: redis:8
+    # BullMQ needs noeviction, otherwise Redis could drop queued jobs when memory is full.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Brings the tables up to date, then ends. The API starts only if this succeeded.
+  migrate:
+    <<: *api
+    pull_policy: never # it uses the image that is built for "api" below
+    restart: "no"
+    command: ["sh", "-c", "node dist/database/cli.js migrate && node dist/database/cli.js seed"]
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  api:
+    <<: *api
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: api
+    # Longer than the 10 seconds in which the API finishes its open requests.
+    stop_grace_period: 15s
+    volumes:
+      - files:/app/backend/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    <<: *common
+    image: pharmachoice-web
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: web
+      args:
+        VITE_API_ORIGIN: https://${SITE_DOMAIN:?Run sh deploy/setup.sh first}
+        VITE_FILE_ORIGIN: ${VITE_FILE_ORIGIN:-}
+        VITE_GOOGLE_MAPS_KEY: ${VITE_GOOGLE_MAPS_KEY:-}
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
+        VITE_FIREBASE_SENDER_ID: ${VITE_FIREBASE_SENDER_ID:-}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
+        VITE_FIREBASE_VAPID_KEY: ${VITE_FIREBASE_VAPID_KEY:-}
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - certificates:/data
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  mysql-data:
+  redis-data:
+  files:
+  certificates:

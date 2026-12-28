@@ -1,0 +1,35 @@
+{
+  "name": "pharmachoice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Medicine ordering and delivery platform: one website, four role dashboards",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "e2e"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "services:up": "docker compose up -d --wait",
+    "services:down": "docker compose down",
+    "db:migrate": "npm run db:migrate -w backend",
+    "db:seed": "npm run db:seed -w backend",
+    "accounts:demo": "npm run accounts:demo -w backend",
+    "accounts:admin": "npm run accounts:admin -w backend",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend && npm run typecheck -w e2e",
+    "lint": "oxlint --deny-warnings backend frontend e2e",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "test:browser": "npm run test -w e2e",
+    "docs:api": "node scripts/apiDocs.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.99.0",
+    "yaml": "^2.9.1"
+  }
+}

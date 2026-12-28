@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+backend/storage/
+backend/storage-test/
+
+e2e/.run/
+e2e/.site/
+e2e/.results/
+e2e/.report/
+deploy/backups/

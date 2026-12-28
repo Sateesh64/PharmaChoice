@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../common/Button';
+
+const WIDTH = 640; // enough for a code that fills a third of the picture, and quick on a cheap phone
+const EVERY = 200;
+
+type Trouble = 'denied' | 'missing';
+const words: Record<Trouble, string> = {
+  denied: 'The browser may not use the camera. Allow it for this website in the settings of your browser, then try again.',
+  missing: 'No camera was found, or another app is using it. Close other apps that use the camera, then try again.',
+};
+
+/** Reads the text of a QR code with the camera. It decides nothing: the API checks if the code is real and the right one. */
+export function QrScanner({ onRead }: { onRead: (text: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const report = useRef(onRead);
+  const [trouble, setTrouble] = useState<Trouble>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    report.current = onRead;
+  });
+
+  useEffect(() => {
+    let isGone = false;
+    let stream: MediaStream | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = async () => {
+      if (!('mediaDevices' in navigator)) {
+        setTrouble('missing');
+        return;
+      }
+      // The reader is downloaded only here, because no other page needs it.
+      const [{ default: jsQR }, given] = await Promise.all([import('jsqr'), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })]);
+      stream = given;
+      const player = video.current;
+      if (isGone || !player) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      player.srcObject = stream;
+      await player.play();
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const look = () => {
+        if (isGone || !context) return;
+        if (player.videoWidth) {
+          canvas.width = Math.min(WIDTH, player.videoWidth);
+          canvas.height = Math.round((player.videoHeight * canvas.width) / player.videoWidth);
+          context.drawImage(player, 0, 0, canvas.width, canvas.height);
+          const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+          const text = jsQR(data, canvas.width, canvas.height, { inversionAttempts: 'dontInvert' })?.data;
+          if (text) {
+            report.current(text);
+            return;
+          }
+        }
+        timer = setTimeout(look, EVERY);
+      };
+      look();
+    };
+    start().catch((error: unknown) => {
+      if (!isGone) setTrouble(error instanceof DOMException && error.name === 'NotAllowedError' ? 'denied' : 'missing');
+    });
+    return () => {
+      isGone = true;
+      clearTimeout(timer);
+      stream?.getTracks().forEach((track) => track.stop());
+    };
+  }, [attempt]);
+
+  if (trouble) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-bad-ink">{words[trouble]}</p>
+        <p>If it still does not work, call support. An administrator can confirm that you are at the pharmacy.</p>
+        <Button
+          look="secondary"
+          onClick={() => {
+            setTrouble(undefined);
+            setAttempt((count) => count + 1);
+          }}
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <>
+      <video ref={video} muted playsInline aria-label="Camera" className="aspect-square w-full rounded-lg bg-ink object-cover" />
+      <p>Hold the phone so that the code at the counter fills the picture.</p>
+    </>
+  );
+}

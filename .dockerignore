@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+.git
+backend/storage
+backend/storage-test
+backend/tests
+e2e/.*
+e2e/tests
+docs
+postman
+deploy/.env
+deploy/backups

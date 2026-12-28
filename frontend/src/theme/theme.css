@@ -1,0 +1,182 @@
+@import 'tailwindcss';
+
+/* Figtree, under the SIL Open Font License. The second file holds the rupee sign. */
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('../assets/fonts/figtree-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+/* The brand. Change these values to restyle the whole website for another client. */
+@theme {
+  --font-sans: 'Figtree', system-ui, sans-serif;
+  --font-display: 'Figtree', system-ui, sans-serif;
+
+  --color-ink: #10302a;
+  --color-muted: #4b635c;
+  --color-line: #d8e6e0;
+  --color-control: #7b948c;
+  --color-ground: #f1f8f4;
+
+  /* Buttons, links and the chosen item. */
+  --color-brand: #08775a;
+  --color-brand-strong: #055843;
+  --color-brand-soft: #d9f3e7;
+  /* Headers and side menus. */
+  --color-deep: #063d32;
+  --color-deep-soft: #0f5546;
+  /* Marigold, for what should catch the eye on a dark surface. Text on it is always dark. */
+  --color-accent: #ffbe3d;
+
+  --color-good: #d6f2df;
+  --color-good-ink: #14532d;
+  --color-wait: #ffefc7;
+  --color-wait-ink: #754600;
+  --color-bad: #fde2dd;
+  --color-bad-ink: #96210f;
+
+  /* Pairs for pictures and tiles. They only decorate: words say what a thing is. */
+  --color-sky: #dcedfd;
+  --color-sky-ink: #11568f;
+  --color-violet: #e9e4fd;
+  --color-violet-ink: #5637a8;
+  --color-coral: #ffe3da;
+  --color-coral-ink: #a63a17;
+  --color-sun: #ffedbf;
+  --color-sun-ink: #7c4d00;
+  --color-mint: #d3f3e6;
+  --color-mint-ink: #07624a;
+  --color-rose: #fde0ea;
+  --color-rose-ink: #9c1f50;
+
+  --shadow-panel: 0 1px 2px rgb(6 61 50 / 0.05), 0 4px 14px rgb(6 61 50 / 0.05);
+  --shadow-raised: 0 2px 4px rgb(6 61 50 / 0.06), 0 10px 26px rgb(6 61 50 / 0.13);
+}
+
+@layer base {
+  html {
+    accent-color: var(--color-brand);
+  }
+  /* Keeps a field that is reached with the keyboard above the menu at the bottom. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: 5rem;
+    }
+  }
+  body {
+    @apply bg-ground font-sans text-ink;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  /* The side menu scrolls on a low screen. */
+  .bg-deep {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-deep-soft) transparent;
+  }
+  .bg-deep :focus-visible {
+    outline-color: var(--color-accent);
+  }
+}
+
+/* The white surface under a group of things. */
+@utility panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-2xl);
+  background: white;
+  box-shadow: var(--shadow-panel);
+}
+
+/* For a panel that is a link as a whole. */
+@utility panel-link {
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+  &:hover {
+    border-color: var(--color-brand);
+    box-shadow: var(--shadow-raised);
+  }
+}
+
+@utility page-title {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  @media (width >= 64rem) {
+    font-size: 2rem;
+  }
+}
+
+@utility section-title {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@utility text-link {
+  font-weight: 600;
+  color: var(--color-brand);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-brand) 35%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  &:hover {
+    color: var(--color-brand-strong);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* A field to type or choose in. */
+@utility field {
+  width: 100%;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-xl);
+  background: white;
+  font-size: 1rem;
+  &:hover {
+    border-color: var(--color-brand);
+  }
+  &[aria-invalid] {
+    border-color: var(--color-bad-ink);
+  }
+}
+
+/* A list to choose from, with an arrow like the other drawings. */
+@utility field-select {
+  appearance: none;
+  padding-right: 2.75rem;
+  text-overflow: ellipsis;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b635c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    right 0.875rem center / 1.125rem no-repeat;
+}
+
+/* One of a few choices, with its radio button inside. */
+@utility choice {
+  cursor: pointer;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-xl);
+  background: white;
+  &:hover {
+    border-color: var(--color-brand);
+  }
+  &:has(:checked) {
+    border-color: var(--color-brand);
+    background: var(--color-brand-soft);
+    box-shadow: inset 0 0 0 1px var(--color-brand);
+  }
+}

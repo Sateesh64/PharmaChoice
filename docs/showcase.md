@@ -50,4 +50,4 @@ Open http://localhost:10000 with Chrome or Firefox.
 | `deploy/showcase/my.cnf`, `Caddyfile` | MySQL with little memory, and the web server |
 | `backend/src/config/showcase.ts`, `backend/src/services/showcase.service.ts` | Rules that protect the shared accounts (`SHOWCASE_MODE=true`) |
 | `backend/src/database/showcase.cli.ts` | Takes the invented orders through the API |
-| `frontend/src/services/showcase.ts`, `ShowcaseBar.tsx`, `ShowcaseRoles.tsx` | The bar, the role buttons and the invented ride (`VITE_SHOWCASE=true`) |
+| `frontend/src/services/showcase.ts`, `ShowcaseRoles.tsx` | The role buttons and the invented ride (`VITE_SHOWCASE=true`) |

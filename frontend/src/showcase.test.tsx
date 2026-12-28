@@ -8,14 +8,13 @@ vi.hoisted(() => {
   import.meta.env.VITE_SHOWCASE = 'true';
 });
 
-it('signs in with one press, warns about real data and shows the code of an administrator', async () => {
+it('signs in with one press and shows the code of an administrator', async () => {
   let asked: unknown;
   handlers['POST /auth/login'] = (config) => {
     asked = JSON.parse(config.data as string);
     return { status: 202, data: ok({ ...sent, testCode: '482913' }) };
   };
   open('/login');
-  expect(screen.getByText(/use nothing real/)).toBeInTheDocument();
   fireEvent.click(await screen.findByRole('button', { name: 'Administrator' }));
   expect(await screen.findByText('482913')).toBeInTheDocument();
   expect(asked).toEqual({ identifier: 'admin@example.com', password: 'pharma-showcase' });

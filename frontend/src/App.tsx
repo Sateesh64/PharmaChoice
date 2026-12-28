@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { ShowcaseBar } from './components/common/ShowcaseBar';
 import { ToastProvider } from './components/notifications/Toasts';
 import { AuthProvider } from './context/AuthContext';
 import { LiveProvider } from './context/LiveContext';
@@ -15,7 +14,6 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <BrowserRouter>
-            <ShowcaseBar />
             <ToastProvider>
               <LiveProvider>
                 <AppRoutes />

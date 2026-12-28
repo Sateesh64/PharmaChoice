@@ -94,6 +94,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-2xl);
   background: white;
+  color: var(--color-ink);
   box-shadow: var(--shadow-panel);
 }
 
@@ -146,6 +147,7 @@
   border: 1px solid var(--color-control);
   border-radius: var(--radius-xl);
   background: white;
+  color: var(--color-ink); /* a field on a dark panel would otherwise take over its white text */
   font-size: 1rem;
   &:hover {
     border-color: var(--color-brand);
@@ -171,6 +173,7 @@
   border: 1px solid var(--color-control);
   border-radius: var(--radius-xl);
   background: white;
+  color: var(--color-ink);
   &:hover {
     border-color: var(--color-brand);
   }

@@ -10,14 +10,14 @@ import { getCategories, getRequests } from '../../services/customer.service';
 
 /** For the categories that come with the website. One that an administrator adds gets a general drawing. */
 const pictures: Record<string, [IconName, IconTone]> = {
-  'pain-and-fever': ['fever', 'coral'],
+  'pain-and-fever': ['fever', 'aqua'],
   'cold-and-allergy': ['allergy', 'sky'],
-  'stomach-care': ['stomach', 'sun'],
+  'stomach-care': ['stomach', 'leaf'],
   diabetes: ['diabetes', 'violet'],
   'heart-and-blood-pressure': ['heart', 'rose'],
   antibiotics: ['antibiotics', 'mint'],
-  vitamins: ['vitamins', 'sun'],
-  'first-aid': ['firstAid', 'coral'],
+  vitamins: ['vitamins', 'leaf'],
+  'first-aid': ['firstAid', 'aqua'],
 };
 
 export function CustomerDashboardPage() {
@@ -38,7 +38,7 @@ export function CustomerDashboardPage() {
         </div>
         <form role="search" onSubmit={search} className="flex max-w-3xl flex-wrap items-end gap-2.5 sm:flex-nowrap">
           <MedicineSearchBox value={q} onChange={setQ} />
-          <button type="submit" className="min-h-11.5 cursor-pointer rounded-xl bg-accent px-6 font-bold text-deep transition-colors hover:bg-white max-sm:w-full">
+          <button type="submit" className="min-h-11.5 cursor-pointer rounded-xl bg-accent px-6 font-bold text-deep transition-colors hover:bg-brand-soft max-sm:w-full">
             Search
           </button>
         </form>

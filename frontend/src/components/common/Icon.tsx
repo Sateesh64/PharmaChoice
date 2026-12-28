@@ -412,8 +412,8 @@ export function Icon({ name, className = 'size-5' }: { name: IconName; className
 const tones = {
   sky: 'bg-sky text-sky-ink',
   violet: 'bg-violet text-violet-ink',
-  coral: 'bg-coral text-coral-ink',
-  sun: 'bg-sun text-sun-ink',
+  aqua: 'bg-aqua text-aqua-ink',
+  leaf: 'bg-leaf text-leaf-ink',
   mint: 'bg-mint text-mint-ink',
   rose: 'bg-rose text-rose-ink',
 };

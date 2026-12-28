@@ -38,7 +38,7 @@ export function printBill(bill: Bill, lines: PrintedLine[], { pharmacy, customer
   doc.registerFont('normal', path.join(fonts, 'DejaVuSans.ttf')).registerFont('bold', path.join(fonts, 'DejaVuSans-Bold.ttf'));
 
   if (isTest) {
-    doc.rect(LEFT, 30, WIDTH, 24).fill('#92400e');
+    doc.rect(LEFT, 30, WIDTH, 24).fill('#35439b');
     doc.fill('#ffffff').font('bold').fontSize(10).text('TEST ORDER: no real money was paid. This is not a tax invoice.', LEFT, 37, { width: WIDTH, align: 'center' });
     doc.fill('#111827').moveDown(1.5);
   }

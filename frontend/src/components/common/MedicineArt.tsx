@@ -16,17 +16,17 @@ export const MedicineArt = ({ className = '' }: { className?: string }) => (
           <rect x="122" y={y} width="24" height="10" rx="5" className="fill-control/60" />
         </g>
       ))}
-      <rect x="20" y="182" width="124" height="30" rx="10" className="fill-accent" />
+      <rect x="20" y="182" width="124" height="30" rx="10" className="fill-mint" />
       <rect x="50" y="192" width="64" height="10" rx="5" className="fill-deep" />
     </g>
 
     <g transform="translate(28 108)">
-      <rect x="18" width="92" height="38" rx="9" className="fill-accent" />
+      <rect x="18" width="92" height="38" rx="9" className="fill-mint" />
       {[34, 50, 66, 82].map((x) => (
-        <path key={x} d={`M${x + 4} 9v20`} strokeWidth="4" strokeLinecap="round" className="stroke-sun-ink/35" />
+        <path key={x} d={`M${x + 4} 9v20`} strokeWidth="4" strokeLinecap="round" className="stroke-deep/35" />
       ))}
-      <rect x="28" y="38" width="72" height="12" className="fill-coral" />
-      <rect y="50" width="128" height="144" rx="22" className="fill-coral-ink" />
+      <rect x="28" y="38" width="72" height="12" className="fill-white" />
+      <rect y="50" width="128" height="144" rx="22" className="fill-brand" />
       <rect y="82" width="128" height="78" className="fill-white" />
       <path d="M57 98h14v15h15v14H71v15H57v-15H42v-14h15z" className="fill-brand" />
     </g>
@@ -44,7 +44,7 @@ export const MedicineArt = ({ className = '' }: { className?: string }) => (
 
     <g transform="translate(176 268) rotate(-14)">
       <rect width="74" height="30" rx="15" className="fill-white" />
-      <path d="M37 0h22a15 15 0 0 1 0 30H37z" className="fill-accent" />
+      <path d="M37 0h22a15 15 0 0 1 0 30H37z" className="fill-sky-ink" />
     </g>
   </svg>
 );

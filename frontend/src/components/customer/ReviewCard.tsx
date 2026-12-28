@@ -26,7 +26,7 @@ function ReviewForm({ requestId, subject, name, onSaved }: { requestId: string; 
           {words.map((word, index) => (
             <label key={word} className="relative flex size-11 cursor-pointer items-center justify-center rounded-lg text-3xl has-focus-visible:outline-3 has-focus-visible:outline-brand">
               <input type="radio" name={`rating-${subject}`} className="sr-only" checked={rating === index + 1} onChange={() => setRating(index + 1)} />
-              <span aria-hidden className={index < rating ? 'text-wait-ink' : 'text-control'}>
+              <span aria-hidden className={index < rating ? 'text-brand' : 'text-control'}>
                 {index < rating ? '★' : '☆'}
               </span>
               <span className="sr-only">

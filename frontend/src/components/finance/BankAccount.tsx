@@ -91,7 +91,7 @@ export function PayoutTotals({ totals }: { totals: Payouts['totals'] }) {
     <dl className="grid gap-3 sm:grid-cols-3">
       {(
         [
-          ['On hold', totals.onHold, 'clock', 'sun'],
+          ['On hold', totals.onHold, 'clock', 'leaf'],
           ['Ready to be paid', totals.eligible, 'earnings', 'sky'],
           ['Paid out', totals.paid, 'check', 'mint'],
         ] as const

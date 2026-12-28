@@ -143,7 +143,7 @@ const outcomes: [Outcome, string][] = [
 const page = (order: SimulatedOrder) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>TEST MODE payment</title><style>
 body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f3f4f6;color:#111827}
-.band{background:#92400e;color:#fff;text-align:center;padding:12px;font-weight:700}
+.band{background:#35439b;color:#fff;text-align:center;padding:12px;font-weight:700}
 main{max-width:420px;margin:32px auto;padding:24px;background:#fff;border-radius:12px}
 h1{font-size:20px;margin:0}.sum{font-size:32px;font-weight:700;margin:8px 0 16px}
 button{display:block;width:100%;min-height:48px;margin-top:12px;padding:8px 12px;font:inherit;border:1px solid #6b7280;border-radius:8px;background:#fff;color:#111827;cursor:pointer}

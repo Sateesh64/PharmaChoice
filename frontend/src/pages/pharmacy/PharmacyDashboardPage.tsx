@@ -48,8 +48,8 @@ function BeforeApproval({ business }: { business: Business | null }) {
 
 function Counts({ counts }: { counts: Dashboard }) {
   const tiles: [string, number, InboxTab, IconName, IconTone][] = [
-    ['New requests', counts.newRequests, 'new', 'requests', 'coral'],
-    ['Need a quotation', counts.accepted, 'working', 'quotation', 'sun'],
+    ['New requests', counts.newRequests, 'new', 'requests', 'aqua'],
+    ['Need a quotation', counts.accepted, 'working', 'quotation', 'leaf'],
     ['Waiting for the customer', counts.pendingQuotations, 'working', 'clock', 'violet'],
     ['Customer accepted', counts.customerApproved, 'accepted', 'tick', 'sky'],
     ['Paid', counts.paid, 'paid', 'payments', 'mint'],

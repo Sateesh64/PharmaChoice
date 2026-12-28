@@ -72,10 +72,10 @@ function Availability({ isOnline, refresh }: { isOnline: boolean; refresh: () =>
 
 function Work({ work, refresh }: { work: RiderDashboard; refresh: () => Promise<unknown> }) {
   const tiles: [name: string, value: string, icon: IconName, tone: IconTone][] = [
-    ['Delivered today', String(work.completedToday), 'delivery', 'coral'],
+    ['Delivered today', String(work.completedToday), 'delivery', 'aqua'],
     ['Earned today', formatMoney(work.earnedToday), 'earnings', 'mint'],
     ['Delivered in all', String(work.completed), 'check', 'sky'],
-    ['Not paid out yet', formatMoney(work.pendingSettlement.eligible), 'payouts', 'sun'],
+    ['Not paid out yet', formatMoney(work.pendingSettlement.eligible), 'payouts', 'leaf'],
   ];
   return (
     <>

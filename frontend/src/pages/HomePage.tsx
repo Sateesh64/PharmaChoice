@@ -8,8 +8,8 @@ import { isShowcase } from '../services/showcase';
 const steps: { icon: IconName; tone: IconTone; title: string; text: string }[] = [
   { icon: 'list', tone: 'sky', title: 'Send your list', text: 'Search for your medicines and add a photo of the prescription where one is needed.' },
   { icon: 'store', tone: 'violet', title: 'A pharmacy checks it', text: 'A pharmacist near you confirms what is available and sends a price.' },
-  { icon: 'payments', tone: 'sun', title: 'Approve, then pay', text: 'You see every price first. Nothing is ordered before you accept.' },
-  { icon: 'delivery', tone: 'coral', title: 'Follow it to your door', text: 'See where your order is. A code confirms that it reached you.' },
+  { icon: 'payments', tone: 'leaf', title: 'Approve, then pay', text: 'You see every price first. Nothing is ordered before you accept.' },
+  { icon: 'delivery', tone: 'aqua', title: 'Follow it to your door', text: 'See where your order is. A code confirms that it reached you.' },
 ];
 const joinLinks: { to: string; icon: IconName; tone: IconTone; title: string; text: string }[] = [
   {
@@ -22,12 +22,12 @@ const joinLinks: { to: string; icon: IconName; tone: IconTone; title: string; te
   {
     to: '/register?as=rider',
     icon: 'delivery',
-    tone: 'coral',
+    tone: 'aqua',
     title: 'Deliver as a rider',
     text: 'Collect paid orders and earn for each delivery, after we check your documents.',
   },
 ];
-const mainButton = 'inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-lg font-bold text-deep transition-colors hover:bg-white';
+const mainButton = 'inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-lg font-bold text-deep transition-colors hover:bg-brand-soft';
 
 export function HomePage() {
   const { state } = useAuth();

@@ -34,25 +34,25 @@
   /* Headers and side menus. */
   --color-deep: #063d32;
   --color-deep-soft: #0f5546;
-  /* Marigold, for what should catch the eye on a dark surface. Text on it is always dark. */
-  --color-accent: #ffbe3d;
+  /* Soft white, for what should catch the eye on a dark surface. Text on it is always dark. Not for pale pages, where it would vanish. */
+  --color-accent: #eef7f2;
 
   --color-good: #d6f2df;
   --color-good-ink: #14532d;
-  --color-wait: #ffefc7;
-  --color-wait-ink: #754600;
-  --color-bad: #fde2dd;
-  --color-bad-ink: #96210f;
+  --color-wait: #e4e9fd;
+  --color-wait-ink: #35439b;
+  --color-bad: #fde2e5;
+  --color-bad-ink: #9c1329;
 
   /* Pairs for pictures and tiles. They only decorate: words say what a thing is. */
   --color-sky: #dcedfd;
   --color-sky-ink: #11568f;
   --color-violet: #e9e4fd;
   --color-violet-ink: #5637a8;
-  --color-coral: #ffe3da;
-  --color-coral-ink: #a63a17;
-  --color-sun: #ffedbf;
-  --color-sun-ink: #7c4d00;
+  --color-aqua: #cff1f4;
+  --color-aqua-ink: #0a5b68;
+  --color-leaf: #dff3d0;
+  --color-leaf-ink: #2f6212;
   --color-mint: #d3f3e6;
   --color-mint-ink: #07624a;
   --color-rose: #fde0ea;

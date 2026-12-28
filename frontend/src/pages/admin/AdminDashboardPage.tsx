@@ -96,8 +96,8 @@ export function AdminDashboardPage() {
                 ['Customers', data.customers, '/admin/customers', 'people', 'sky'],
                 ['Approved pharmacies', data.pharmacies, '/admin/pharmacies?status=approved', 'store', 'mint'],
                 ['Approved riders', data.riders, '/admin/riders?status=approved', 'papers', 'violet'],
-                ['Riders online', data.ridersOnline, '/admin/deliveries?tab=active', 'delivery', 'coral'],
-                ['Orders in progress', data.activeOrders, '/admin/orders?show=active', 'orders', 'sun'],
+                ['Riders online', data.ridersOnline, '/admin/deliveries?tab=active', 'delivery', 'aqua'],
+                ['Orders in progress', data.activeOrders, '/admin/orders?show=active', 'orders', 'leaf'],
               ]}
             />
             <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
@@ -119,7 +119,7 @@ export function AdminDashboardPage() {
                 ['Delivered', data.completedOrders, `/admin/orders?${address}&show=delivered`, 'check', 'mint'],
                 ['Cancelled', data.cancelledOrders, `/admin/orders?${address}&show=cancelled`, 'close', 'rose'],
                 ['Paid by customers', data.transactionValue, `/admin/payments?${address}&status=captured`, 'payments', 'violet'],
-                ['Platform revenue', data.platformRevenue, `/admin/reports?${address}&report=revenue`, 'reports', 'sun'],
+                ['Platform revenue', data.platformRevenue, `/admin/reports?${address}&report=revenue`, 'reports', 'leaf'],
               ]}
             />
             <p className="text-sm text-muted">Platform revenue is commission and fees, less what riders earn and the refunds PharmaChoice bears. It counts orders that ended in the period.</p>

@@ -1,0 +1,85 @@
+// Takes one order through a running showcase with four browsers, and checks that shared accounts stay protected.
+// SITE=https://your-showcase.onrender.com node showcase.check.mjs
+import { chromium, expect } from '@playwright/test';
+const site = process.env.SITE ?? 'http://localhost:10000';
+const shots = process.env.SHOTS;
+const browser = await chromium.launch({ channel: 'chrome', ...(process.env.PROXY ? { proxy: { server: process.env.PROXY } } : {}) });
+const problems = [];
+const t0 = Date.now();
+const log = (text) => console.log(`${((Date.now() - t0) / 1000).toFixed(0)}s ${text}`);
+async function enter(name, role, viewport) {
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', baseURL: site });
+  const page = await context.newPage();
+  page.setDefaultTimeout(45_000);
+  page.on('pageerror', (e) => problems.push(`${role}: ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && problems.push(`${role}: ${m.text()}`));
+  await page.goto('/login');
+  await page.getByRole('button', { name, exact: true }).waitFor();
+  if (shots && role === 'customer') await page.screenshot({ path: `${shots}/login.png` });
+  await page.getByRole('button', { name, exact: true }).click();
+  if (role === 'admin') {
+    await page.getByLabel('6-digit code').fill(await page.locator('strong').first().textContent());
+    await page.getByRole('button', { name: 'Continue' }).click();
+  }
+  await page.waitForURL(`**/${role}/dashboard`);
+  await page.getByRole('button', { name: 'Sign out' }).waitFor();
+  await page.waitForTimeout(shots ? 4_000 : 0);
+  if (shots) await page.screenshot({ path: `${shots}/${role}.png` });
+  log(`${role} signed in`);
+  return { page, press: (n) => page.getByRole('button', { name: n, exact: typeof n === 'string' }).click() };
+}
+const wide = { width: 1280, height: 900 }, phone = { width: 390, height: 780 };
+const customer = await enter('Customer', 'customer', phone);
+const pharmacy = await enter('Pharmacy', 'pharmacy', wide);
+const rider = await enter('Rider', 'rider', phone);
+const admin = await enter('Administrator', 'admin', wide);
+const slow = { timeout: 45_000 };
+await rider.press('Go online');
+await expect(rider.page.getByText(/Your position was sent at/)).toBeVisible(slow);
+log('rider online');
+await customer.page.goto('/customer/medicines?q=demofen');
+await customer.press('Add Demofen 500 mg');
+await customer.page.getByRole('link', { name: /^List/ }).click();
+await customer.press('Send request');
+const order = await customer.page.getByRole('heading', { name: /^PC/ }).textContent(slow);
+log(`request ${order}`);
+await pharmacy.page.goto('/pharmacy/requests');
+await pharmacy.page.getByRole('link', { name: new RegExp(order) }).click();
+for (const b of ['Accept and check it', 'Save and see the total', 'Send to the customer']) await pharmacy.press(b);
+await customer.press(/^Accept/);
+await customer.press(/^Pay/);
+await customer.page.locator('button[value=success]').click();
+await expect(customer.page.getByText(/We received your payment/)).toBeVisible(slow);
+await customer.page.getByRole('link', { name: 'Open the order' }).click();
+log('paid');
+for (const b of [`Accept ${order}`, 'Start riding', 'I am at the pharmacy']) await rider.press(b);
+for (const b of ['Start preparing', 'Make the bill', 'Packed and ready']) await pharmacy.press(b);
+const counter = await pharmacy.page.context().newPage();
+await counter.goto('/pharmacy/rider-code');
+const picture = await counter.getByAltText('Code for riders').screenshot(slow);
+await counter.close();
+await rider.press('Scan the code');
+await rider.page.getByLabel('Picture of the code').setInputFiles({ name: 'code.png', mimeType: 'image/png', buffer: picture });
+await expect(rider.page.getByText('The code is right.')).toBeVisible(slow);
+log('code read from a picture');
+await pharmacy.press(/^I gave the package/);
+for (const b of ['I have the package', 'Start riding']) await rider.press(b);
+const code = (await customer.page.getByText(/^\s*\d{6}\s*$/).first().textContent(slow)).trim();
+await rider.page.getByLabel('Delivery code').fill(code);
+await rider.press('Confirm the delivery');
+await expect(rider.page.getByText(/You earned/)).toBeVisible(slow);
+log('delivered');
+await admin.page.goto('/admin/orders');
+await expect(admin.page.getByText(order).first()).toBeVisible(slow);
+// What must stay shut for shared accounts.
+const api = async (path, init, token) => (await customer.page.request.fetch(`${site}/api/v1${path}`, { ...init, headers: token ? { authorization: `Bearer ${token}` } : {} }));
+const login = async (role) => (await (await api('/auth/login', { method: 'POST', data: { identifier: `${role}@example.com`, password: 'pharma-showcase' } })).json()).data;
+const { accessToken } = await login('customer');
+console.log('change password (must be 403)', (await api('/me/password', { method: 'PUT', data: { currentPassword: 'pharma-showcase', newPassword: 'Quiet-Lamp-7291' } }, accessToken)).status());
+console.log('devices', JSON.stringify((await (await api('/auth/sessions', {}, accessToken)).json()).data.map((d) => d.ipAddress)));
+for (let i = 0; i < 6; i++) await api('/auth/login', { method: 'POST', data: { identifier: 'rider@example.com', password: 'wrong-password' } });
+console.log('after 6 wrong passwords', Boolean((await login('rider')).accessToken));
+const head = await customer.page.request.get(site);
+console.log('csp', (head.headers()['content-security-policy'] ?? 'MISSING').slice(0, 60));
+console.log('problems', problems);
+await browser.close();

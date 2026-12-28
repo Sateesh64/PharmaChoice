@@ -9,6 +9,7 @@ import type { Client, User } from '../types/auth.js';
 import type { Dependencies, Queryable } from '../types/dependencies.js';
 import { AppError, type FieldProblem } from '../utils/errors.js';
 import { withTransaction } from '../utils/transaction.js';
+import { protectDemoAccount } from './showcase.service.js';
 import { requireArea } from './address.service.js';
 
 /** An administrator checked these, so changing one needs a new check. */
@@ -63,6 +64,7 @@ const notWhileSuspended = (business: Business) => {
 export const getProfile = async ({ db }: Dependencies, user: User) => businessView(await requireBusiness(db, user));
 
 export async function saveProfile({ db }: Dependencies, user: User, details: BusinessDetails, client: Client) {
+  protectDemoAccount(user.email); // it would need a new approval, and nobody could try the role meanwhile
   await withTransaction(db, async (tx) => {
     await lockUser(tx, user.id); // so a double press cannot make two businesses
     const area = await requireArea(tx, details);
@@ -99,6 +101,7 @@ export async function addDocument(
   user: User,
   input: { documentType: DocumentType; fileId: string; documentNumber: string | null; expiresOn: string | null },
 ) {
+  protectDemoAccount(user.email); // it would need a new approval, and nobody could try the role meanwhile
   return withTransaction(db, async (tx) => {
     const business = await requireBusiness(tx, user, { lock: true });
     notWhileSuspended(business);

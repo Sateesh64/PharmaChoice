@@ -8,10 +8,12 @@ import { Card } from '../../components/common/Card';
 import { ErrorState } from '../../components/common/ErrorState';
 import { Notice } from '../../components/common/Notice';
 import { CodeStep } from '../../components/forms/CodeStep';
+import { ShowcaseRoles } from '../../components/forms/ShowcaseRoles';
 import { TextField } from '../../components/forms/TextField';
 import { useAuth } from '../../context/AuthContext';
 import * as authService from '../../services/auth.service';
-import type { CodeSent, Session } from '../../types/auth';
+import { isShowcase, showcaseEmail, showcasePassword } from '../../services/showcase';
+import type { CodeSent, Role, Session } from '../../types/auth';
 import { useSubmit } from '../../utils/forms';
 import { contactRule } from '../../utils/validation';
 
@@ -43,6 +45,10 @@ export function LoginPage() {
   });
   const code = useSubmit(form, withCode);
   const error = password.error ?? code.error;
+  const tryRole = (role: Role) => {
+    form.reset({ identifier: showcaseEmail(role), password: showcasePassword });
+    void password.onSubmit();
+  };
 
   if (stage) {
     return (
@@ -65,6 +71,7 @@ export function LoginPage() {
     <>
       <h1 className="page-title">Sign in</h1>
       {wasReset ? <Notice tone="good">Your password is changed. Every device was signed out, so please sign in again.</Notice> : null}
+      {isShowcase ? <ShowcaseRoles busy={form.formState.isSubmitting} onChoose={tryRole} /> : null}
       <Card>
         <form onSubmit={password.onSubmit} noValidate className="flex flex-col gap-4">
           <TextField label="Mobile number or email" autoComplete="username" error={form.formState.errors.identifier?.message} {...form.register('identifier')} />

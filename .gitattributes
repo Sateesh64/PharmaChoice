@@ -1,0 +1,3 @@
+# Scripts run inside Linux, also when Windows checks them out.
+*.sh text eol=lf
+deploy/showcase/* text eol=lf

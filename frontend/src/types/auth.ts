@@ -28,6 +28,8 @@ export interface CodeSent {
   resendAfterSeconds: number;
   /** True while texts and emails are simulated. */
   isTest: boolean;
+  /** Only on the public showcase. */
+  testCode?: string;
 }
 
 export interface ResetGrant {

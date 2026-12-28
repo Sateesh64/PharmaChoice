@@ -13,6 +13,7 @@ import { releaseAll } from './assignment.service.js';
 import { adminAssignmentView } from './assignment.view.js';
 import { forgetPosition } from './position.service.js';
 import { documentView, requiredDocuments, riderView } from './rider.service.js';
+import { protectDemoAccount } from './showcase.service.js';
 
 const noRider = () => notFound('This rider was not found');
 
@@ -72,6 +73,7 @@ export async function decide(dependencies: Dependencies, admin: User, publicId: 
   const rider = await withTransaction(db, async (tx) => {
     const found = await riders.findRider(tx, publicId, { lock: true });
     if (!found) throw noRider();
+    if (input.decision === 'suspend') protectDemoAccount(found.email);
     if (!from.includes(found.verificationStatus)) {
       throw new AppError(409, 'WRONG_STATUS', 'The status of this rider has changed. Please load the page again');
     }

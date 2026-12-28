@@ -21,6 +21,7 @@ import { AppError } from '../utils/errors.js';
 import { withTransaction } from '../utils/transaction.js';
 import { confirmPassword, contactInUse } from './auth.service.js';
 import { checkCode, checkCodeLimits, prepareCode, sendCode, type CodeSent } from './otp.service.js';
+import { protectDemoAccount } from './showcase.service.js';
 
 const fieldOf = (contact: Contact) => (contact.channel === 'sms' ? 'phone' : 'email');
 
@@ -32,6 +33,7 @@ function confirmedContact(user: User, channel: Contact['channel']): Contact | un
 }
 
 export async function rename({ db }: Dependencies, { user }: Identity, fullName: string): Promise<User> {
+  protectDemoAccount(user.email);
   await updateName(db, user.id, fullName);
   return { ...user, fullName };
 }
@@ -47,6 +49,7 @@ export async function requestContactChange(
   currentPassword: string | undefined,
   client: Client,
 ): Promise<CodeSent> {
+  protectDemoAccount(user.email);
   const field = fieldOf(contact);
   const current = confirmedContact(user, contact.channel);
   if (current?.value === contact.value) {
@@ -127,6 +130,7 @@ export async function closeAccount(
   currentPassword: string | undefined,
   client: Client,
 ): Promise<void> {
+  protectDemoAccount(user.email);
   if (user.roles.some((role) => role !== 'customer')) {
     throw new AppError(403, 'CONTACT_SUPPORT', 'Please contact support to close this kind of account');
   }

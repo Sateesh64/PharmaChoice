@@ -31013,6 +31013,10 @@ components:
         isTest:
           type: boolean
           description: True while texts and emails are simulated
+        testCode:
+          type: string
+          pattern: ^\d{6}$
+          description: Only on a public showcase (SHOWCASE_MODE), where nothing is sent
       required:
         - challengeId
         - sentTo

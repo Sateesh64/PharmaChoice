@@ -69,10 +69,21 @@ export const envSchema = z
     /** Signs the QR codes of pharmacies. */
     QR_SECRETS: versionedSecrets,
     DEMO_MODE: flag.default(false),
+    /**
+     * A public site where everyone may use the demo accounts. Shows the sign-in codes on the page and protects the demo
+     * accounts from changes that would keep the next visitor out. Only for invented data.
+     */
+    SHOWCASE_MODE: flag.default(false),
   })
   .superRefine((value, context) => {
     const problem = (path: string, message: string) => context.addIssue({ code: 'custom', path: [path], message });
     if (value.JWT_SECRET === value.OTP_SECRET) problem('OTP_SECRET', 'Must differ from JWT_SECRET');
+    if (value.SHOWCASE_MODE) {
+      if (!value.DEMO_MODE) problem('SHOWCASE_MODE', 'Needs DEMO_MODE=true, because it shows sign-in codes to everyone');
+      for (const name of ['SMS_PROVIDER', 'EMAIL_PROVIDER', 'PUSH_PROVIDER', 'PAYMENT_PROVIDER'] as const) {
+        if (value[name] !== 'mock') problem(name, 'Must be mock when SHOWCASE_MODE is on, so that no visitor can reach a real person or move money');
+      }
+    }
     if (value.STORAGE_PROVIDER === 's3' && !value.S3_BUCKET) problem('S3_BUCKET', 'Is needed when STORAGE_PROVIDER is s3');
     if (value.EMAIL_PROVIDER === 'smtp') {
       if (!value.SMTP_HOST) problem('SMTP_HOST', 'Is needed when EMAIL_PROVIDER is smtp');

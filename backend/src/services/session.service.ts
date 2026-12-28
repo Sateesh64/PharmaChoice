@@ -18,6 +18,7 @@ import { AppError, notFound } from '../utils/errors.js';
 import { signAccessToken } from '../utils/tokens.js';
 import { withTransaction } from '../utils/transaction.js';
 import { dashboardPath, publicUser, type PublicUser } from './user.view.js';
+import { protectDemoAccount, visibleIp } from './showcase.service.js';
 
 export interface SessionReply {
   accessToken: string;
@@ -85,9 +86,10 @@ export async function endSession({ db }: Dependencies, refreshToken: string | un
 
 export async function getDevices({ db }: Dependencies, identity: Identity): Promise<(Device & { isCurrent: boolean })[]> {
   const devices = await listDevices(db, identity.user.id);
-  return devices.map((device) => ({ ...device, isCurrent: device.id === identity.sessionId }));
+  return devices.map((device) => ({ ...device, ipAddress: visibleIp(device.ipAddress), isCurrent: device.id === identity.sessionId }));
 }
 
 export async function endDevice({ db }: Dependencies, identity: Identity, sessionId: string): Promise<void> {
+  if (sessionId !== identity.sessionId) protectDemoAccount(identity.user.email); // it belongs to another visitor
   if (!(await closeSession(db, identity.user.id, sessionId))) throw notFound('This device is already signed out');
 }

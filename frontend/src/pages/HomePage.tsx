@@ -3,6 +3,7 @@ import { Brand } from '../components/common/Brand';
 import { Icon, IconTile, type IconName, type IconTone } from '../components/common/Icon';
 import { MedicineArt } from '../components/common/MedicineArt';
 import { useAuth } from '../context/AuthContext';
+import { isShowcase } from '../services/showcase';
 
 const steps: { icon: IconName; tone: IconTone; title: string; text: string }[] = [
   { icon: 'list', tone: 'sky', title: 'Send your list', text: 'Search for your medicines and add a photo of the prescription where one is needed.' },
@@ -57,8 +58,8 @@ export function HomePage() {
                   Go to my dashboard
                 </Link>
               ) : (
-                <Link to="/register" className={mainButton}>
-                  Create an account
+                <Link to={isShowcase ? '/login' : '/register'} className={mainButton}>
+                  {isShowcase ? 'Try the live demo' : 'Create an account'}
                 </Link>
               )}
             </div>

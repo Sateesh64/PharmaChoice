@@ -12,6 +12,7 @@ import { withTransaction } from '../utils/transaction.js';
 import { businessView, documentView, requiredDocuments } from './business.service.js';
 import { issueCode } from './qr.service.js';
 import { releaseAll } from './reservation.service.js';
+import { protectDemoAccount } from './showcase.service.js';
 
 const noPharmacy = () => notFound('This pharmacy was not found');
 
@@ -85,6 +86,7 @@ export async function decide(
   const business = await withTransaction(dependencies.db, async (tx) => {
     const found = await businesses.findBusiness(tx, publicId, { lock: true });
     if (!found) throw noPharmacy();
+    if (input.decision === 'suspend') protectDemoAccount((await findUserById(tx, found.ownerUserId))?.email);
     if (!from.includes(found.verificationStatus)) {
       throw new AppError(409, 'WRONG_STATUS', 'The status of this pharmacy has changed. Please load the page again');
     }

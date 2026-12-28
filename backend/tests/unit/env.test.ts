@@ -55,6 +55,13 @@ describe('settings', () => {
     expect(() => parseEnv({ ...valid, NODE_ENV: 'production' })).toThrow(/PAYMENT_PROVIDER/);
   });
 
+  it('allows the public showcase only for a demonstration without real services', () => {
+    expect(() => parseEnv({ ...valid, SHOWCASE_MODE: 'true' })).toThrow(/Needs DEMO_MODE=true/);
+    const showcase = { ...valid, SHOWCASE_MODE: 'true', DEMO_MODE: 'true' };
+    expect(parseEnv(showcase).SHOWCASE_MODE).toBe(true);
+    expect(() => parseEnv({ ...showcase, EMAIL_PROVIDER: 'smtp', SMTP_HOST: 'mail.example', EMAIL_FROM: 'a@example.com' })).toThrow(/EMAIL_PROVIDER: Must be mock/);
+  });
+
   it('refuses a wildcard origin', () => {
     expect(() => parseEnv({ ...valid, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
   });

@@ -1,6 +1,8 @@
 import { ulid } from 'ulid';
 import { authPolicy } from '../config/authPolicy.js';
+import { env } from '../config/env.js';
 import { requestPolicy } from '../config/requestPolicy.js';
+import { isDemoEmail } from '../config/showcase.js';
 import { insertAudit } from '../repositories/audit.repository.js';
 import { closeAllSessions } from '../repositories/session.repository.js';
 import {
@@ -28,6 +30,7 @@ import { checkCode, checkCodeLimits, prepareCode, sendCode, sendCodeQuietly, typ
 import { hashPassword, passwordMatches } from './password.service.js';
 import { clearUse, countUse } from './limit.service.js';
 import { openSession, type OpenedSession } from './session.service.js';
+import { protectDemoAccount } from './showcase.service.js';
 
 const isAdmin = (user: User) => user.roles.includes('admin');
 
@@ -185,7 +188,8 @@ export async function signIn(dependencies: Dependencies, contact: Contact, passw
 
   if (!matches) {
     if (user) {
-      await countFailedLogin(db, user.id);
+      // The password of a shared demo account is public, so a lock would protect nothing and keep other visitors out.
+      if (!(env.SHOWCASE_MODE && isDemoEmail(user.email))) await countFailedLogin(db, user.id);
     } else {
       // An unknown contact locks in the same way, so a lock does not reveal that an account exists.
       const { maxFailures, lockMinutes } = authPolicy.password;
@@ -228,6 +232,7 @@ export async function resetPassword({ db }: Dependencies, resetToken: string, ne
   await withTransaction(db, async (tx) => {
     const user = await findUserByPublicId(tx, claims.userId, { lock: true });
     if (user?.status !== 'active' || !sameHash(claims.fingerprint, passwordFingerprint(user))) throw expired();
+    protectDemoAccount(user.email);
     await updatePassword(tx, user.id, passwordHash);
     await closeAllSessions(tx, user.id);
     await insertAudit(tx, { actorId: user.id, action: 'account.password_reset', entityType: 'user', entityId: user.id, ip: client.ip });
@@ -255,6 +260,7 @@ export async function changePassword(
   input: { currentPassword?: string | undefined; newPassword: string },
   client: Client,
 ): Promise<void> {
+  protectDemoAccount(user.email);
   await confirmPassword(dependencies, user, input.currentPassword);
   const passwordHash = await hashPassword(input.newPassword);
   await withTransaction(dependencies.db, async (tx) => {

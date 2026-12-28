@@ -4,6 +4,8 @@ One server runs everything: the website, the API, MySQL and Redis. Docker starts
 
 This setup was tried on 22 December 2026 on a local machine at `https://localhost`: a new installation, all 23 browser tests, a restart, a backup and putting it back. It has not run on a rented server yet, so the certificate of a real domain is the one step that is untested.
 
+Only want to show the project for free? See [showcase.md](showcase.md).
+
 ## Where to host it
 
 Prices are without tax, as listed in December 2026.

@@ -1,5 +1,6 @@
 import type { SentPoint } from '../types/rider';
 import { ApiError } from './apiClient';
+import { isShowcase, showcasePosition, showcaseTarget } from './showcase';
 
 const messages = {
   denied: 'Your browser does not share your position. Allow location for this website in the settings of your browser, then try again',
@@ -9,6 +10,7 @@ const messages = {
 
 /** Asks the device once. The first time, the browser asks the person for permission. */
 export function findPosition({ isPrecise = true, maximumAge = 0, timeout = 15_000 } = {}): Promise<SentPoint> {
+  if (isShowcase) return Promise.resolve({ ...showcasePosition(), accuracyMeters: 10, recordedAt: new Date().toISOString() });
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
       reject(new ApiError(messages.missing, { code: 'POSITION_DENIED' }));
@@ -28,6 +30,7 @@ export function findPosition({ isPrecise = true, maximumAge = 0, timeout = 15_00
   });
 }
 export const findPlace = async () => {
+  if (isShowcase) return showcaseTarget();
   const { latitude, longitude } = await findPosition();
   return { latitude, longitude };
 };

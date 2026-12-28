@@ -1,5 +1,6 @@
 import { ulid } from 'ulid';
 import { authPolicy } from '../config/authPolicy.js';
+import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { countWrongCode, insertChallenge, lockChallenge, useChallenge, type Challenge } from '../repositories/otp.repository.js';
 import type { Client, CodePurpose } from '../types/auth.js';
@@ -16,6 +17,8 @@ export interface CodeSent {
   resendAfterSeconds: number;
   /** True while messages are simulated. */
   isTest: boolean;
+  /** Only on the public showcase, where no message is sent and nobody can read the log. */
+  testCode?: string;
 }
 
 const { code: policy } = authPolicy;
@@ -33,7 +36,7 @@ export async function checkCodeLimits({ redis }: Dependencies, contact: Contact,
     waitLimit(contact, purpose),
     { name: 'code-address', subject: client.ip, max: policy.perAddressPerHour, seconds: 3600 },
     { name: 'code-contact', subject: contact.value, max: policy.perContactPerHour, seconds: 3600 },
-  ];
+  ].filter((limit) => !env.SHOWCASE_MODE || limit.name === 'code-address'); // visitors share the demo accounts, so only their own address counts
   for (const limit of limits) {
     const use = await countUse(redis, limit);
     if (use.exceeded) {
@@ -95,6 +98,7 @@ function describe({ sms, email }: Dependencies, prepared: PreparedCode): CodeSen
     expiresInSeconds: policy.lifeMinutes * 60,
     resendAfterSeconds: policy.resendSeconds,
     isTest: prepared.contact.channel === 'sms' ? sms.isTest : email.isTest,
+    ...(env.SHOWCASE_MODE && prepared.hasAccount ? { testCode: prepared.code } : {}),
   };
 }
 

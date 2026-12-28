@@ -8,6 +8,7 @@ import { insertDemoRider } from './demoRiders.js';
 import { insertAudit } from '../repositories/audit.repository.js';
 import { activateUser, findUserByContact, insertUser, setOnlyRole } from '../repositories/user.repository.js';
 import { hashPassword } from '../services/password.service.js';
+import { showcasePassword } from '../config/showcase.js';
 import type { Role } from '../types/auth.js';
 import { normalizeEmail, normalizePhone } from '../utils/contact.js';
 import { withTransaction } from '../utils/transaction.js';
@@ -70,7 +71,7 @@ async function addDemoRiders(): Promise<void> {
 
 async function createDemoAccounts(): Promise<void> {
   if (env.NODE_ENV === 'production' && !env.DEMO_MODE) throw new Error('Demo accounts need DEMO_MODE=true. They must never exist beside real customers');
-  const password = newPassword();
+  const password = env.SHOWCASE_MODE ? showcasePassword : newPassword();
   const people: [Role, string, string, string][] = [
     ['customer', 'Demo Customer', '+919000000001', 'customer@example.com'],
     ['pharmacy', 'Demo Pharmacy', '+919000000002', 'pharmacy@example.com'],

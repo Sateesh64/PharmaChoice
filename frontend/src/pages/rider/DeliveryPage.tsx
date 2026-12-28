@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChatButton } from '../../components/chat/ChatButton';
 import { Button, buttonLook } from '../../components/common/Button';
@@ -17,6 +17,7 @@ import { useRiderWork } from '../../context/RiderWorkContext';
 import { toApiError } from '../../services/apiClient';
 import { findPlace } from '../../services/position';
 import * as rider from '../../services/rider.service';
+import { isShowcase, rideTo } from '../../services/showcase';
 import type { Delivery, NextStep, Point } from '../../types/rider';
 import { asSentence, formatDateTime, formatDistance, formatMoney, formatPhone } from '../../utils/format';
 import { directionsTo } from '../../utils/geo';
@@ -169,6 +170,10 @@ function Details({ delivery, save, refresh }: StepProps) {
   const [isLeaving, setIsLeaving] = useState(false);
   const { sharing } = useRiderWork();
   const { pharmacy, dropoff } = delivery;
+  const next = delivery.nextStep === 'deliver' && dropoff ? dropoff : pharmacy;
+  useEffect(() => {
+    if (isShowcase && delivery.status === 'accepted') rideTo(next);
+  }, [delivery.status, next]);
   const canLeave = delivery.nextStep && beforeCollection.includes(delivery.nextStep);
   return (
     <>

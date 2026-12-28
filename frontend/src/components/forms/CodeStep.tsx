@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useCountdown } from '../../hooks/useCountdown';
 import { toApiError, type ApiError } from '../../services/apiClient';
+import { isShowcase } from '../../services/showcase';
 import type { CodeSent } from '../../types/auth';
 import { useSubmit } from '../../utils/forms';
 import { Button } from '../common/Button';
@@ -54,7 +55,17 @@ export function CodeStep({ sent, isUncertain = false, onCode, onResend, onBack }
         {isUncertain ? `If ${sent.sentTo} belongs to a confirmed account, a code is on its way.` : `We sent a code to ${sent.sentTo}.`} It works for{' '}
         {sent.expiresInSeconds / 60} minutes.
       </p>
-      {sent.isTest ? <Notice tone="wait">Test mode: nothing is really sent. The code is in the API log, in the window where you ran npm run dev.</Notice> : null}
+      {sent.testCode ? (
+        <Notice tone="wait">
+          Showcase: nothing is really sent. Your code is <strong className="tabular-nums">{sent.testCode}</strong>.
+        </Notice>
+      ) : sent.isTest ? (
+        <Notice tone="wait">
+          {isShowcase
+            ? 'Showcase: nothing is really sent. There is no code here, because no confirmed account has this contact.'
+            : 'Test mode: nothing is really sent. The code is in the API log, in the window where you ran npm run dev.'}
+        </Notice>
+      ) : null}
       <TextField
         label="6-digit code"
         inputMode="numeric"

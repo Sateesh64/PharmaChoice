@@ -1,0 +1,44 @@
+# The host in front of this container has the https certificate and says who the visitor is.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		trusted_proxies static 0.0.0.0/0 ::/0
+		client_ip_headers CF-Connecting-IP
+	}
+}
+:{$PORT} {
+	encode zstd gzip
+	root * /srv/website
+
+	@api path /api/* /socket.io/* /health /health/* /webhooks/* /docs /docs/* /dev-gateway/* /dev-storage/*
+	handle @api {
+		reverse_proxy 127.0.0.1:4000 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		header {
+			import headers.caddy
+			Cache-Control "no-cache"
+			# A copy of the project with public accounts does not belong in search results.
+			X-Robots-Tag "noindex"
+		}
+		try_files {path} /index.html
+		file_server
+	}
+
+	handle_errors {
+		header Cache-Control "no-store"
+		respond "{err.status_code} {err.status_text}"
+	}
+}

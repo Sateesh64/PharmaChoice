@@ -13,6 +13,7 @@ import type { Dependencies, Queryable } from '../types/dependencies.js';
 import { AppError, type FieldProblem } from '../utils/errors.js';
 import type { Point } from '../utils/geo.js';
 import { withTransaction } from '../utils/transaction.js';
+import { protectDemoAccount } from './showcase.service.js';
 import { assignmentView } from './assignment.view.js';
 import { forgetPosition, savePosition } from './position.service.js';
 
@@ -63,6 +64,7 @@ const notWhileSuspended = (rider: Rider) => {
 export const getProfile = async ({ db }: Dependencies, user: User) => riderView(await requireRider(db, user));
 
 export async function saveProfile({ db, redis }: Dependencies, user: User, { areaName, ...details }: RiderDetails & { areaName: string }, client: Client) {
+  protectDemoAccount(user.email); // it would need a new approval, and nobody could try the role meanwhile
   const area = (await listServiceAreas(db)).find(({ name }) => name === areaName);
   if (!area) throw new AppError(422, 'OUTSIDE_SERVICE_AREA', 'Choose an area from the list', [{ field: 'areaName', message: 'Choose an area from the list' }]);
   await withTransaction(db, async (tx) => {
@@ -108,6 +110,7 @@ export async function addDocument(
   user: User,
   input: { documentType: RiderDocumentType; fileId: string; numberLast4: string | null; expiresOn: string | null },
 ) {
+  protectDemoAccount(user.email); // it would need a new approval, and nobody could try the role meanwhile
   const view = await withTransaction(db, async (tx) => {
     const rider = await requireRider(tx, user, { lock: true });
     notWhileSuspended(rider);

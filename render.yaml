@@ -1,0 +1,11 @@
+# The free public showcase on Render. Everything is in one container, and its data starts anew after each sleep.
+# Guide: docs/showcase.md. For real customers use deploy/compose.yml instead.
+services:
+  - type: web
+    name: pharmachoice
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/showcase/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health

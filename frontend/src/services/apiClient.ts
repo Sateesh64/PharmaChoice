@@ -2,7 +2,9 @@ import axios, { isAxiosError, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiFailure, ApiSuccess, FieldProblem } from '../types/api';
 import type { Session } from '../types/auth';
 
-export const apiOrigin = import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:4000';
+/** "same-origin" is for a website whose address is not known while it is built. */
+const configured = import.meta.env.VITE_API_ORIGIN ?? 'http://localhost:4000';
+export const apiOrigin = configured === 'same-origin' ? window.location.origin : configured;
 
 /** Calls the versioned API. The access token is added below, in one place. */
 export const api = axios.create({ baseURL: `${apiOrigin}/api/v1`, timeout: 15_000, withCredentials: true });

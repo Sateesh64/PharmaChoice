@@ -18,6 +18,7 @@ import { canClaimEmail, confirmPassword, contactInUse } from './auth.service.js'
 import { limitUse } from './limit.service.js';
 import { orderView } from './monitor.service.js';
 import { hashPassword } from './password.service.js';
+import { protectDemoAccount } from './showcase.service.js';
 import { publicUser } from './user.view.js';
 
 const noAccount = () => notFound('This account was not found');
@@ -62,6 +63,7 @@ export async function setStatus(dependencies: Dependencies, admin: User, publicI
   const { db, sms } = dependencies;
   const target = await users.findUserByPublicId(db, publicId);
   if (!target) throw noAccount();
+  if (input.status === 'suspended') protectDemoAccount(target.email);
   if (target.id === admin.id) throw new AppError(409, 'OWN_ACCOUNT', 'You cannot suspend yourself. Ask another administrator');
   const changed = await withTransaction(db, async (tx) => {
     // Both rows in the same order, so two administrators who suspend each other cannot both succeed.

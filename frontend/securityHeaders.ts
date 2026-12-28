@@ -5,7 +5,8 @@ type Settings = Record<string, string | undefined>;
  * not used is not allowed either. `npm run headers -w frontend` prints them.
  */
 export function securityHeaders(settings: Settings): Record<string, string> {
-  const api = new URL(settings.VITE_API_ORIGIN || 'http://localhost:4000').origin;
+  const isSameOrigin = settings.VITE_API_ORIGIN === 'same-origin'; // 'self' covers it, also for the live connection
+  const api = isSameOrigin ? '' : new URL(settings.VITE_API_ORIGIN || 'http://localhost:4000').origin;
   const files = settings.VITE_FILE_ORIGIN ? new URL(settings.VITE_FILE_ORIGIN).origin : '';
   const hasMaps = Boolean(settings.VITE_GOOGLE_MAPS_KEY);
   const hasPush = Boolean(settings.VITE_FIREBASE_API_KEY);
@@ -36,6 +37,6 @@ export function securityHeaders(settings: Settings): Record<string, string> {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
-    ...(api.startsWith('https:') ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
+    ...(isSameOrigin || api.startsWith('https:') ? { 'Strict-Transport-Security': 'max-age=31536000' } : {}),
   };
 }

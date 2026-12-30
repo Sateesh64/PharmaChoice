@@ -119,11 +119,11 @@ Set the values in `deploy/.env`, then run `docker compose up -d --build`.
 
 | Service | Settings | How |
 |---|---|---|
-| Google Maps | `VITE_GOOGLE_MAPS_KEY` | [README, Connect Google Maps](../README.md#connect-google-maps) |
-| Cashfree sandbox | `PAYMENT_PROVIDER=cashfree` and the two keys | [README, Try real sandbox payments](../README.md#try-real-sandbox-payments). The webhook address is `https://your-domain.example/webhooks/payments/cashfree` |
-| Email | `EMAIL_PROVIDER=smtp` and `SMTP_*` | [README, Send real email](../README.md#send-real-email) |
-| Push messages | `PUSH_PROVIDER=fcm`, `FCM_*` and `VITE_FIREBASE_*` | [README, Send real push messages](../README.md#send-real-push-messages) |
-| Amazon S3 | `STORAGE_PROVIDER=s3`, `S3_*`, the two AWS keys and `VITE_FILE_ORIGIN` | [README, Connect Amazon S3](../README.md#connect-amazon-s3). Allow `https://your-domain.example` in the bucket's CORS rules |
+| Google Maps | `VITE_GOOGLE_MAPS_KEY` | [Setup guide, Connect Google Maps](setup-guide.md#connect-google-maps) |
+| Cashfree sandbox | `PAYMENT_PROVIDER=cashfree` and the two keys | [Setup guide, Try real sandbox payments](setup-guide.md#try-real-sandbox-payments). The webhook address is `https://your-domain.example/webhooks/payments/cashfree` |
+| Email | `EMAIL_PROVIDER=smtp` and `SMTP_*` | [Setup guide, Send real email](setup-guide.md#send-real-email) |
+| Push messages | `PUSH_PROVIDER=fcm`, `FCM_*` and `VITE_FIREBASE_*` | [Setup guide, Send real push messages](setup-guide.md#send-real-push-messages) |
+| Amazon S3 | `STORAGE_PROVIDER=s3`, `S3_*`, the two AWS keys and `VITE_FILE_ORIGIN` | [Setup guide, Connect Amazon S3](setup-guide.md#connect-amazon-s3). Allow `https://your-domain.example` in the bucket's CORS rules |
 
 Files are not moved when you change to S3, so decide before people upload prescriptions.
 

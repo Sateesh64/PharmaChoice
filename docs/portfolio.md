@@ -78,4 +78,4 @@ No real medicines, money, texts or push messages. Google Maps, Firebase, Amazon 
 | Another payment, SMS, email or file service | One new file in `backend/src/services/integrations/` |
 | City | The table `service_areas`, and the pharmacies that register |
 
-Start with the [README](../README.md) to run it, [the API](api.md), [testing and security](testing-and-security.md) and [how to put it online](deployment.md).
+Start with the [setup guide](setup-guide.md) to run it, [the API](api.md), [testing and security](testing-and-security.md) and [how to put it online](deployment.md).
